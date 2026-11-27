@@ -204,7 +204,7 @@ h1,h2,h3,.display{
 }
 .logout-link:hover{color:var(--accent);}
 
-.main{flex:1; padding:34px 40px; max-width:1180px;}
+.main{flex:1; padding:34px 40px; max-width:1380px; min-width:0;}
 .page-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:26px; flex-wrap:wrap; gap:14px;}
 .page-head h1{font-size:24px; color:var(--ink); font-weight:600;}
 .page-head .sub{font-family:'Inter'; text-transform:none; letter-spacing:0; color:var(--ink-soft); font-size:13.5px; margin-top:4px;}
@@ -386,6 +386,96 @@ h1,h2,h3,.display{
   display:inline-block; padding:3px 9px; border-radius:20px; font-size:10.5px; font-weight:700;
   background:#F1F2F5; color:var(--ink-soft); margin-right:6px; margin-top:4px;
 }
+
+/* ============================================================
+   PANEL RH (tabla de gestión)
+   ============================================================ */
+.rh-tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+.rh-tab{
+  display:flex; align-items:center; gap:8px; padding:9px 14px; border-radius:9px;
+  border:1.5px solid var(--line); background:var(--surface); cursor:pointer;
+  font-family:'Inter'; font-size:13px; font-weight:700; color:var(--ink-soft);
+}
+.rh-tab:hover{border-color:var(--ink-faint); color:var(--ink);}
+.rh-tab.active{border-color:var(--navy); background:var(--navy); color:#fff;}
+.rh-tab .cnt{font-family:'JetBrains Mono'; font-size:11px; padding:1px 7px; border-radius:20px; background:#F1F2F5; color:var(--ink-soft);}
+.rh-tab.active .cnt{background:var(--accent); color:#fff;}
+
+.rh-toolbar{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; margin-bottom:14px; display:grid; gap:10px;
+  grid-template-columns:minmax(220px,2fr) repeat(auto-fit,minmax(140px,1fr));
+  align-items:end;
+}
+.rh-toolbar .filter-field{min-width:0;}
+.rh-search{position:relative;}
+.rh-search input{padding-left:32px !important;}
+.rh-search:before{content:'⌕'; position:absolute; left:11px; bottom:8px; font-size:16px; color:var(--ink-faint);}
+.rh-toolbar-actions{display:flex; gap:8px; justify-content:flex-end; grid-column:1/-1;}
+.rh-summary{display:flex; gap:18px; align-items:center; margin:0 2px 10px; font-size:12.5px; color:var(--ink-soft); flex-wrap:wrap;}
+.rh-summary b{color:var(--ink); font-family:'JetBrains Mono';}
+
+.rh-table-wrap{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow-x:auto;}
+.rh-table{width:100%; border-collapse:collapse; min-width:880px;}
+.rh-table th{
+  text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; font-weight:700;
+  color:var(--ink-faint); padding:12px 14px; background:#F8F9FB; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+.rh-table td{padding:13px 14px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle;}
+.rh-row{cursor:pointer; transition:background .12s;}
+.rh-row:hover{background:#FAFBFC;}
+.rh-row.open{background:#FFF8F3;}
+.rh-row.open td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
+.rh-table td:first-child{white-space:nowrap;}
+.rh-req{font-family:'JetBrains Mono'; font-size:12px; font-weight:600; color:var(--ink-soft); white-space:nowrap;}
+.rh-caret{display:inline-block; width:12px; color:var(--ink-faint); transition:transform .15s;}
+.rh-row.open .rh-caret{transform:rotate(90deg); color:var(--accent);}
+.rh-cargo{font-weight:700; color:var(--ink);}
+.rh-op{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+.rh-vac{font-family:'Oswald'; font-size:20px; font-weight:600; text-align:center;}
+.rh-horario{font-size:11.5px; color:var(--ink-soft); margin-top:4px;}
+.rh-muted{color:var(--ink-faint); font-style:italic; font-size:12px;}
+.turno-pill{display:inline-block; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; max-width:190px; overflow:hidden; text-overflow:ellipsis;}
+.turno-diurno{background:#FEF3C7; color:#92400E;}
+.turno-nocturno{background:#E0E7FF; color:#3730A3;}
+.turno-rotativo{background:var(--process-bg); color:var(--process);}
+.turno-finde{background:#CCFBF1; color:#115E59;}
+.turno-fijo{background:#E2E8F0; color:#334155;}
+.ingreso-date{font-weight:600; white-space:nowrap;}
+.ingreso-tag{display:inline-block; font-size:10.5px; font-weight:700; margin-top:3px; padding:2px 7px; border-radius:6px; white-space:nowrap;}
+.ingreso-tag.late{background:var(--danger-bg); color:var(--danger);}
+.ingreso-tag.soon{background:var(--warn-bg); color:var(--warn);}
+.ingreso-tag.ok{background:#F1F2F5; color:var(--ink-soft);}
+.rh-table .badge{font-size:10px; padding:4px 9px;}
+.rh-actions{white-space:nowrap; text-align:right;}
+.rh-actions .btn{padding:7px 12px; font-size:12px;}
+
+.rh-detail td{background:#FCFCFD; padding:0; border-bottom:1px solid var(--line);}
+.rh-detail-inner{padding:18px 22px 20px 40px;}
+.rh-detail-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px 20px; margin-top:14px;}
+.rh-detail-grid .detail-item.wide{grid-column:span 4;}
+.rh-detail-grid .detail-item.half{grid-column:span 2;}
+.rh-detail .v.small{white-space:pre-line;}
+
+/* Dashboard RH */
+.rh-dash-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:18px;}
+.rh-attn-row{display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--line); cursor:pointer;}
+.rh-attn-row:last-child{border-bottom:0;}
+.rh-attn-row:hover .rh-cargo{color:var(--accent-dark);}
+.rh-attn-main{flex:1; min-width:0;}
+.rh-attn-side{text-align:right;}
+.bar-list{display:flex; flex-direction:column; gap:11px;}
+.bar-item .bar-head{display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; margin-bottom:5px; gap:10px;}
+.bar-item .bar-head span:last-child{font-family:'JetBrains Mono'; color:var(--ink-soft);}
+.bar-track{height:8px; background:#F1F2F5; border-radius:6px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--accent); border-radius:6px;}
+.stat-card .hint-l{font-size:11px; color:var(--ink-faint); margin-top:4px;}
+@media(max-width:900px){
+  .rh-dash-grid{grid-template-columns:1fr;}
+  .rh-detail-grid{grid-template-columns:1fr 1fr;}
+  .rh-detail-grid .detail-item.wide,.rh-detail-grid .detail-item.half{grid-column:span 2;}
+  .rh-detail-inner{padding:16px;}
+}
 </style>
 </head>
 <body>
@@ -396,7 +486,7 @@ h1,h2,h3,.display{
      página queda en blanco (parece que "el login no deja entrar"). Esto detecta
      ese caso y lo muestra en pantalla en vez de dejarlo mudo. -->
 <script>
-window.APP_VERSION = '2026.09.23';
+window.APP_VERSION = '2026.11.27';
 window.addEventListener('error', function(ev){
   var app = document.getElementById('app');
   if(!app || app.innerHTML.trim() !== '') return;
@@ -698,8 +788,10 @@ let state = {
   loaded:false,
   loading:false,
   loginError:'',
-  filtros:{ operacion:'', genero:'', cargo:'' },
+  filtros:{ operacion:'', genero:'', cargo:'', turno:'', estado:'', q:'' },
+  expanded:{},   // filas abiertas en la tabla de RH (id → true)
 };
+const FILTROS_VACIOS = { operacion:'', genero:'', cargo:'', turno:'', estado:'', q:'' };
 
 /* Captura temporal (evidencia de solicitud del cliente) mientras se llena el formulario */
 let pendingCaptura = null; // { dataUrl, fileName }
@@ -718,7 +810,7 @@ async function loadRequisiciones(){
     try{ res = await fetch(APPS_SCRIPT_URL + '?action=list', {signal: ctrl.signal}); }
     finally{ clearTimeout(timer); }
     const data = await res.json();
-    state.requisiciones = Array.isArray(data) ? data : [];
+    state.requisiciones = Array.isArray(data) ? data.map(normalizeReq) : [];
   }catch(e){
     state.requisiciones = state.requisiciones || [];
     showToast('No se pudo conectar con el servidor de datos. Verifica tu conexión.', true);
@@ -727,7 +819,55 @@ async function loadRequisiciones(){
   state.loading = false;
 }
 
+/* ------------------------------------------------------------
+   CONDICIONES DE LA VACANTE (género, turno, horario, lugar)
+   El Apps Script solo guarda las columnas que ya existen en la hoja,
+   y esas cuatro no existen: por eso el turno "se perdía". Para no
+   depender del backend, también se escriben como un bloque legible al
+   final del campo "aspectos" (que sí se guarda) y aquí se vuelven a leer.
+   Si algún día se agregan las columnas reales en la hoja, se usan esas.
+   ------------------------------------------------------------ */
+const COND_MARK = '— Condiciones de la vacante —';
+const COND_FIELDS = [
+  ['genero','Género'], ['turno','Turno'], ['horario','Horario'], ['lugar','Lugar de trabajo'],
+];
+function packCondiciones(p){
+  const lines = COND_FIELDS.filter(([k])=>p[k]).map(([k,l])=>`${l}: ${p[k]}`);
+  if(!lines.length) return p.aspectos || '';
+  return ((p.aspectos || '').trim() + '\n\n' + COND_MARK + '\n' + lines.join('\n')).trim();
+}
+function normalizeReq(r){
+  r = Object.assign({}, r);
+  const asp = String(r.aspectos || '');
+  const idx = asp.indexOf(COND_MARK);
+  if(idx >= 0){
+    const block = asp.slice(idx + COND_MARK.length);
+    COND_FIELDS.forEach(([k,l])=>{
+      const m = block.match(new RegExp('^\\s*' + l + ':\\s*(.+)$', 'm'));
+      if(m && !r[k]) r[k] = m[1].trim();
+    });
+    r.aspectos = asp.slice(0, idx).trim();
+  }
+  if(!r.solicitanteCorreo && r.solicitenteCorreo) r.solicitanteCorreo = r.solicitenteCorreo;
+  // Sheets devuelve "False"/"True" como texto: "False" es truthy en JS.
+  r.clienteSolicito = r.clienteSolicito === true || String(r.clienteSolicito).toLowerCase() === 'true';
+  return r;
+}
+/* Días que faltan para la fecha de ingreso requerida (negativo = vencida). */
+function diasParaIngreso(r){
+  if(!r.fechaIngreso) return null;
+  const d = new Date(r.fechaIngreso);
+  if(isNaN(d.getTime())) return null;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const objetivo = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((objetivo - hoy) / 86400000);
+}
+function esc(v){
+  return String(v===undefined||v===null?'':v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
 async function apiCreateRequisicion(payload){
+  payload = Object.assign({}, payload, {aspectos: packCondiciones(payload)});
   const res = await fetch(APPS_SCRIPT_URL, {
     method:'POST',
     headers:{'Content-Type':'text/plain;charset=utf-8'}, // evita preflight CORS con Apps Script
@@ -1004,9 +1144,7 @@ function renderMain(){
     if(state.view==='archivadas') return renderListado(state.requisiciones.filter(r=>r.estado===STATUS.ARCH), 'Eliminadas / Archivadas', 'Requisiciones que Gerencia decidió retirar del historial operativo.');
   }
   if(role==='rh'){
-    if(state.view==='iniciar') return renderListado(state.requisiciones.filter(r=>r.estado===STATUS.APPR), 'Para iniciar búsqueda', 'Requisiciones aprobadas por gerencia, listas para iniciar selección.', false, true);
-    if(state.view==='proceso') return renderListado(state.requisiciones.filter(r=>r.estado===STATUS.PROC), 'En proceso de búsqueda', 'Vacantes que RH está gestionando actualmente.', false, true);
-    if(state.view==='historial') return renderListado(state.requisiciones.filter(r=>r.estado!==STATUS.ARCH), 'Historial general', 'Todas las requisiciones activas y finalizadas del sistema.', false, false, true);
+    if(state.view==='iniciar' || state.view==='proceso' || state.view==='historial') return renderRHListado();
     if(state.view==='archivadas') return renderListado(state.requisiciones.filter(r=>r.estado===STATUS.ARCH), 'Eliminadas / Archivadas', 'Requisiciones que Gerencia decidió retirar del historial operativo.');
   }
   if(role==='seguridad'){
@@ -1087,6 +1225,7 @@ function renderDashboard(){
   const recent = [...visibles].sort((a,b)=> new Date(b.fechaSolicitud)-new Date(a.fechaSolicitud)).slice(0,5);
 
   if(role==='seguridad') return renderSecurityDashboard(stats);
+  if(role==='rh') return renderRHDashboard(all, counts);
 
   return `
     <div class="page-head">
@@ -1233,12 +1372,274 @@ function renderNuevaRequisicion(){
 /* ---------- LISTADO (usado por varios roles) ---------- */
 function applyFiltros(list){
   const f = state.filtros;
+  const q = (f.q || '').trim().toLowerCase();
   return list.filter(r=>{
     if(f.operacion && r.operacionCode !== f.operacion) return false;
     if(f.genero && r.genero !== f.genero) return false;
     if(f.cargo && r.cargo !== f.cargo) return false;
+    if(f.turno === '__none' && r.turno) return false;
+    if(f.turno && f.turno !== '__none' && r.turno !== f.turno) return false;
+    if(f.estado && r.estado !== f.estado) return false;
+    if(q){
+      const hay = [r.consecutivo, 'req-'+r.consecutivo, r.cargo, r.operacionNombre, r.ciudad, r.lugar, r.horario, r.turno, r.solicitanteNombre]
+        .join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
     return true;
   });
+}
+
+/* ============================================================
+   PANEL RH
+   ============================================================ */
+function turnoPill(t){
+  if(!t) return '<span class="rh-muted">Sin dato</span>';
+  const s = t.toLowerCase();
+  let cls = 'turno-fijo';
+  if(s.startsWith('diurno')) cls = 'turno-diurno';
+  else if(s.startsWith('nocturno')) cls = 'turno-nocturno';
+  else if(s.startsWith('rotativo')) cls = 'turno-rotativo';
+  else if(s.startsWith('fin de semana')) cls = 'turno-finde';
+  return `<span class="turno-pill ${cls}" title="${esc(t)}">${esc(t)}</span>`;
+}
+
+function ingresoCell(r){
+  const d = diasParaIngreso(r);
+  const cerrada = [STATUS.DONE, STATUS.CANC, STATUS.REJ, STATUS.ARCH].includes(r.estado);
+  let tag = '';
+  if(d !== null && !cerrada){
+    if(d < 0) tag = `<span class="ingreso-tag late">Vencida hace ${-d} d</span>`;
+    else if(d === 0) tag = `<span class="ingreso-tag late">Es hoy</span>`;
+    else if(d <= 3) tag = `<span class="ingreso-tag soon">Faltan ${d} d</span>`;
+    else tag = `<span class="ingreso-tag ok">Faltan ${d} d</span>`;
+  }
+  return `<div class="ingreso-date">${fmtDate(r.fechaIngreso)}</div>${tag}`;
+}
+
+const RH_VISTAS = {
+  iniciar:  { titulo:'Para iniciar búsqueda', sub:'Aprobadas por Gerencia y listas para que RH inicie la selección.', estados:[STATUS.APPR] },
+  proceso:  { titulo:'En proceso de búsqueda', sub:'Vacantes que RH está gestionando en este momento.', estados:[STATUS.PROC] },
+  historial:{ titulo:'Historial general', sub:'Todas las requisiciones activas y finalizadas.', estados:null },
+};
+
+function renderRHListado(){
+  const vista = RH_VISTAS[state.view] || RH_VISTAS.historial;
+  const base = state.requisiciones.filter(r=>r.estado!==STATUS.ARCH);
+  const enVista = vista.estados ? base.filter(r=>vista.estados.includes(r.estado)) : base;
+  const filtered = applyFiltros(enVista);
+
+  // En las vistas activas, primero lo más urgente (fecha de ingreso más cercana).
+  const sorted = [...filtered].sort((a,b)=>{
+    if(vista.estados){
+      const da = diasParaIngreso(a), db = diasParaIngreso(b);
+      return (da===null?9999:da) - (db===null?9999:db);
+    }
+    return (parseInt(b.consecutivo,10)||0) - (parseInt(a.consecutivo,10)||0);
+  });
+
+  const cnt = id => (RH_VISTAS[id].estados ? base.filter(r=>RH_VISTAS[id].estados.includes(r.estado)) : base).length;
+  const solicitadas = sumVacantes(filtered);
+  const canceladas = sumVacantes(filtered.filter(r=>r.estado===STATUS.CANC));
+  const cubiertas = sumVacantes(filtered.filter(r=>r.estado===STATUS.DONE));
+  const f = state.filtros;
+  const turnosEnDatos = [...new Set(base.map(r=>r.turno).filter(Boolean))];
+  const turnosOpc = [...new Set([...TURNOS, ...turnosEnDatos])];
+  const hayFiltros = Object.values(f).some(Boolean);
+
+  return `
+    <div class="page-head">
+      <div><h1>${vista.titulo}</h1><div class="sub">${vista.sub}</div></div>
+      <div class="page-head-actions">
+        <button class="btn btn-ghost btn-sm" id="refresh-btn">${state.loading ? '<span class="spin"></span>' : '↻'} Actualizar</button>
+        <button class="btn btn-success btn-sm" id="excel-export-btn">⬇ Descargar Excel</button>
+      </div>
+    </div>
+
+    <div class="rh-tabs">
+      ${['iniciar','proceso','historial'].map(id=>`
+        <button class="rh-tab ${state.view===id?'active':''}" data-rh-view="${id}">${RH_VISTAS[id].titulo}<span class="cnt">${cnt(id)}</span></button>`).join('')}
+    </div>
+
+    <div class="rh-toolbar">
+      <div class="filter-field rh-search">
+        <label>Buscar</label>
+        <input type="search" id="filtro-q" placeholder="REQ, cargo, operación, ciudad, coordinador…" value="${esc(f.q)}">
+      </div>
+      <div class="filter-field">
+        <label>Operación</label>
+        <select id="filtro-operacion">
+          <option value="">Todas</option>
+          ${OPERACIONES.filter(o=>o.code!=='TODAS').map(o=>`<option value="${o.code}" ${f.operacion===o.code?'selected':''}>${o.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Turno</label>
+        <select id="filtro-turno">
+          <option value="">Todos</option>
+          ${turnosOpc.map(t=>`<option value="${esc(t)}" ${f.turno===t?'selected':''}>${esc(t)}</option>`).join('')}
+          <option value="__none" ${f.turno==='__none'?'selected':''}>Sin turno registrado</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Cargo</label>
+        <select id="filtro-cargo">
+          <option value="">Todos</option>
+          ${CARGOS.map(c=>`<option value="${c}" ${f.cargo===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Género</label>
+        <select id="filtro-genero">
+          <option value="">Todos</option>
+          ${GENEROS.map(g=>`<option value="${g}" ${f.genero===g?'selected':''}>${g}</option>`).join('')}
+        </select>
+      </div>
+      ${!vista.estados ? `
+      <div class="filter-field">
+        <label>Estado</label>
+        <select id="filtro-estado">
+          <option value="">Todos</option>
+          ${[STATUS.PEND,STATUS.APPR,STATUS.PROC,STATUS.DONE,STATUS.REJ,STATUS.CANC].map(s=>`<option value="${s}" ${f.estado===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>` : ''}
+      ${hayFiltros ? `<div class="rh-toolbar-actions"><button class="btn btn-ghost btn-sm" id="filtro-limpiar-btn">✕ Limpiar filtros</button></div>` : ''}
+    </div>
+
+    <div class="rh-summary">
+      <span><b>${filtered.length}</b> requisiciones</span>
+      <span><b>${solicitadas}</b> vacantes solicitadas</span>
+      ${!vista.estados ? `<span><b>${canceladas}</b> canceladas</span><span><b>${solicitadas-canceladas}</b> netas</span><span><b>${cubiertas}</b> cubiertas</span>` : ''}
+      <span style="margin-left:auto;">Haz clic en una fila para ver el detalle</span>
+    </div>
+
+    ${sorted.length===0 ? `<div class="card">${emptyState(hayFiltros ? 'Ninguna requisición coincide con los filtros.' : 'No hay requisiciones en esta vista por el momento.')}</div>` : `
+    <div class="rh-table-wrap">
+      <table class="rh-table">
+        <thead><tr>
+          <th>REQ</th><th>Cargo / Operación</th><th style="text-align:center;">Vac.</th>
+          <th>Turno y horario</th><th>Ingreso requerido</th><th>Estado</th><th></th>
+        </tr></thead>
+        <tbody>${sorted.map(renderRHRow).join('')}</tbody>
+      </table>
+    </div>`}
+  `;
+}
+
+function rhActionButtons(r){
+  if(r.estado===STATUS.APPR) return `<button class="btn btn-primary start-search-btn" data-id="${r.id}" style="width:auto;">Iniciar búsqueda</button>`;
+  if(r.estado===STATUS.PROC) return `<button class="btn btn-success close-vacancy-btn" data-id="${r.id}">✓ Vacante cubierta</button>`;
+  return '';
+}
+
+function renderRHRow(r){
+  const open = !!state.expanded[r.id];
+  return `
+  <tr class="rh-row ${open?'open':''}" data-toggle-id="${r.id}">
+    <td><span class="rh-caret">▸</span> <span class="rh-req">REQ-${esc(r.consecutivo)}</span></td>
+    <td>
+      <div class="rh-cargo">${esc(r.cargo)}${r.clienteSolicito ? ' <span class="badge cliente" style="font-size:9.5px;padding:2px 7px;">Cliente</span>' : ''}</div>
+      <div class="rh-op">${esc(r.operacionNombre)} · ${esc(r.ciudad)}</div>
+    </td>
+    <td class="rh-vac">${esc(r.vacantes)}</td>
+    <td>${turnoPill(r.turno)}${r.horario ? `<div class="rh-horario">🕒 ${esc(r.horario)}</div>` : ''}</td>
+    <td>${ingresoCell(r)}</td>
+    <td>${badgeFor(r.estado)}</td>
+    <td class="rh-actions">${rhActionButtons(r)}</td>
+  </tr>
+  ${open ? `
+  <tr class="rh-detail"><td colspan="7"><div class="rh-detail-inner">
+    ${pipelineFor(r)}
+    <div class="rh-detail-grid">
+      <div class="detail-item"><div class="l">Turno</div><div class="v small">${r.turno ? esc(r.turno) : '<span class="rh-muted">No registrado</span>'}</div></div>
+      <div class="detail-item"><div class="l">Horario</div><div class="v small">${r.horario ? esc(r.horario) : '<span class="rh-muted">No registrado</span>'}</div></div>
+      <div class="detail-item"><div class="l">Lugar de trabajo</div><div class="v small">${r.lugar ? esc(r.lugar) : '<span class="rh-muted">No registrado</span>'}</div></div>
+      <div class="detail-item"><div class="l">Género</div><div class="v small">${r.genero ? esc(r.genero) : '<span class="rh-muted">No registrado</span>'}</div></div>
+      <div class="detail-item"><div class="l">Motivo</div><div class="v small">${esc(r.motivo)}</div></div>
+      <div class="detail-item"><div class="l">Solicitada</div><div class="v small">${fmtDate(r.fechaSolicitud)}</div></div>
+      <div class="detail-item half"><div class="l">Coordinador</div><div class="v small">${esc(r.solicitanteNombre)} · ${esc(r.solicitanteCargo)}${r.solicitanteCorreo ? `<br><a href="mailto:${esc(r.solicitanteCorreo)}">${esc(r.solicitanteCorreo)}</a>` : ''}</div></div>
+      <div class="detail-item wide"><div class="l">Experiencia requerida</div><div class="v small">${esc(r.experiencia)}</div></div>
+      ${r.aspectos ? `<div class="detail-item wide"><div class="l">Aspectos relevantes del cargo</div><div class="v small">${esc(r.aspectos)}</div></div>` : ''}
+      ${r.comentarioGerencia ? `<div class="detail-item wide"><div class="l">Comentario de gerencia</div><div class="v small">${esc(r.comentarioGerencia)}</div></div>` : ''}
+      ${r.observacionCancelacion ? `<div class="detail-item wide"><div class="l">Observación de cancelación</div><div class="v small">${esc(r.observacionCancelacion)}</div></div>` : ''}
+      ${r.clienteSolicito ? `
+      <div class="detail-item wide">
+        <div class="l">Solicitud del cliente</div>
+        <div class="v small">${esc(r.clienteNombre || '—')} · ${esc(r.clienteCorreo || '—')}</div>
+        ${r.capturaDataUrl ? `<a href="${r.capturaDataUrl}" target="_blank"><img src="${r.capturaDataUrl}" class="captura-thumb" alt="Captura de solicitud del cliente"></a>` : ''}
+      </div>` : ''}
+      ${r.accionTxt ? `<div class="detail-item wide"><div class="l">Último movimiento</div><div class="v small">${esc(r.accionTxt)} · ${esc(r.usuario || '')} · ${fmtDate(r.fecha)}</div></div>` : ''}
+    </div>
+  </div></td></tr>` : ''}`;
+}
+
+function renderRHDashboard(all, counts){
+  const activas = all.filter(r=>r.estado===STATUS.APPR || r.estado===STATUS.PROC);
+  const vacActivas = sumVacantes(activas);
+  const vencidas = activas.filter(r=>{ const d = diasParaIngreso(r); return d!==null && d < 0; });
+  const proximas = activas.filter(r=>{ const d = diasParaIngreso(r); return d!==null && d >= 0 && d <= 3; });
+  const solicitadas = sumVacantes(all);
+  const canceladas = sumVacantes(all.filter(r=>r.estado===STATUS.CANC));
+  const cubiertas = sumVacantes(all.filter(r=>r.estado===STATUS.DONE));
+
+  const urgentes = [...activas].sort((a,b)=>{
+    const da = diasParaIngreso(a), db = diasParaIngreso(b);
+    return (da===null?9999:da) - (db===null?9999:db);
+  }).slice(0,8);
+
+  const agrupar = (fn)=>{
+    const m = {};
+    activas.forEach(r=>{ const k = fn(r); m[k] = (m[k]||0) + (parseInt(r.vacantes,10)||0); });
+    return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  };
+  const porTurno = agrupar(r=>r.turno || 'Sin turno registrado');
+  const porOp = agrupar(r=>r.operacionNombre || '—').slice(0,8);
+  const barras = (rows)=>{
+    const max = Math.max(1, ...rows.map(r=>r[1]));
+    return rows.length ? `<div class="bar-list">${rows.map(([k,v])=>`
+      <div class="bar-item"><div class="bar-head"><span>${esc(k)}</span><span>${v} vac.</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%;${k==='Sin turno registrado'?'background:#CBD1DB;':''}"></div></div></div>`).join('')}</div>`
+      : '<div class="rh-muted">No hay vacantes activas.</div>';
+  };
+
+  return `
+    <div class="page-head">
+      <div><h1>Panel de Recursos Humanos</h1><div class="sub">${todayLabel()}</div></div>
+      <div class="page-head-actions">
+        <button class="btn btn-ghost btn-sm" id="refresh-btn">${state.loading ? '<span class="spin"></span>' : '↻'} Actualizar</button>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card accent" data-goto="iniciar" style="cursor:pointer;"><div class="n">${counts.appr}</div><div class="l">Por iniciar búsqueda</div><div class="hint-l">Ver lista →</div></div>
+      <div class="stat-card" data-goto="proceso" style="cursor:pointer;"><div class="n">${counts.proc}</div><div class="l">En proceso</div><div class="hint-l">Ver lista →</div></div>
+      <div class="stat-card"><div class="n">${vacActivas}</div><div class="l">Vacantes activas</div><div class="hint-l">por iniciar + en proceso</div></div>
+      <div class="stat-card" style="${vencidas.length?'border-color:var(--danger);background:var(--danger-bg);':''}"><div class="n" style="${vencidas.length?'color:var(--danger);':''}">${vencidas.length}</div><div class="l">Ingreso vencido</div><div class="hint-l">${proximas.length} vencen en ≤ 3 días</div></div>
+      <div class="stat-card"><div class="n">${counts.pend}</div><div class="l">Pendientes en gerencia</div></div>
+    </div>
+    <div class="rh-dash-grid">
+      <div class="card">
+        <h3>Requieren atención · ordenadas por fecha de ingreso</h3>
+        ${urgentes.length===0 ? emptyState('No hay vacantes activas en este momento.') : urgentes.map(r=>`
+          <div class="rh-attn-row" data-goto="${r.estado===STATUS.APPR?'iniciar':'proceso'}" data-open-id="${r.id}">
+            <div class="rh-attn-main">
+              <div class="rh-cargo"><span class="rh-req">REQ-${esc(r.consecutivo)}</span> · ${esc(r.cargo)} <span style="color:var(--ink-soft);font-weight:600;">× ${esc(r.vacantes)}</span></div>
+              <div class="rh-op">${esc(r.operacionNombre)} · ${esc(r.ciudad)}</div>
+              <div style="margin-top:6px;">${turnoPill(r.turno)}${r.horario ? ` <span class="rh-horario">🕒 ${esc(r.horario)}</span>` : ''}</div>
+            </div>
+            <div class="rh-attn-side">${ingresoCell(r)}<div style="margin-top:6px;">${badgeFor(r.estado)}</div></div>
+          </div>`).join('')}
+      </div>
+      <div>
+        <div class="card"><h3>Vacantes activas por turno</h3>${barras(porTurno)}</div>
+        <div class="card"><h3>Vacantes activas por operación</h3>${barras(porOp)}</div>
+      </div>
+    </div>
+    <div class="stat-row" style="margin-top:6px;">
+      <div class="stat-card"><div class="n">${solicitadas}</div><div class="l">Vacantes solicitadas (total)</div></div>
+      <div class="stat-card"><div class="n">${canceladas}</div><div class="l">Vacantes canceladas</div></div>
+      <div class="stat-card"><div class="n">${solicitadas-canceladas}</div><div class="l">Vacantes netas</div></div>
+      <div class="stat-card"><div class="n">${cubiertas}</div><div class="l">Vacantes cubiertas</div></div>
+    </div>
+  `;
 }
 
 function renderFilterBar(showExcel){
@@ -1561,12 +1962,47 @@ function attachMainEvents(){
   if(filtroGen) filtroGen.addEventListener('change', ()=>{ state.filtros.genero = filtroGen.value; render(); });
   const filtroCargo = document.getElementById('filtro-cargo');
   if(filtroCargo) filtroCargo.addEventListener('change', ()=>{ state.filtros.cargo = filtroCargo.value; render(); });
+  const filtroTurno = document.getElementById('filtro-turno');
+  if(filtroTurno) filtroTurno.addEventListener('change', ()=>{ state.filtros.turno = filtroTurno.value; render(); });
+  const filtroEstado = document.getElementById('filtro-estado');
+  if(filtroEstado) filtroEstado.addEventListener('change', ()=>{ state.filtros.estado = filtroEstado.value; render(); });
+  const filtroQ = document.getElementById('filtro-q');
+  if(filtroQ) filtroQ.addEventListener('input', ()=>{
+    state.filtros.q = filtroQ.value;
+    const pos = filtroQ.selectionStart;
+    render();
+    const nuevo = document.getElementById('filtro-q');
+    if(nuevo){ nuevo.focus(); try{ nuevo.setSelectionRange(pos,pos); }catch(e){} }
+  });
   const filtroLimpiar = document.getElementById('filtro-limpiar-btn');
-  if(filtroLimpiar) filtroLimpiar.addEventListener('click', ()=>{ state.filtros = {operacion:'',genero:'',cargo:''}; render(); });
+  if(filtroLimpiar) filtroLimpiar.addEventListener('click', ()=>{ state.filtros = Object.assign({}, FILTROS_VACIOS); render(); });
   const excelBtn = document.getElementById('excel-export-btn');
   if(excelBtn) excelBtn.addEventListener('click', ()=>{
-    const base = state.requisiciones.filter(r=>r.estado!==STATUS.ARCH);
+    let base = state.requisiciones.filter(r=>r.estado!==STATUS.ARCH);
+    const vista = RH_VISTAS[state.view];
+    if(vista && vista.estados) base = base.filter(r=>vista.estados.includes(r.estado));
     exportToExcel(applyFiltros(base));
+  });
+
+  /* Panel RH: pestañas, tarjetas del resumen y filas desplegables */
+  document.querySelectorAll('[data-rh-view]').forEach(b=>{
+    b.addEventListener('click', ()=>{ state.view = b.dataset.rhView; state.filtros.estado = ''; render(); });
+  });
+  document.querySelectorAll('[data-goto]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      state.view = el.dataset.goto;
+      if(el.dataset.openId) state.expanded[el.dataset.openId] = true;
+      render();
+      window.scrollTo(0,0);
+    });
+  });
+  document.querySelectorAll('[data-toggle-id]').forEach(row=>{
+    row.addEventListener('click', (ev)=>{
+      if(ev.target.closest('button, a')) return; // los botones de acción no despliegan la fila
+      const id = row.dataset.toggleId;
+      state.expanded[id] = !state.expanded[id];
+      render();
+    });
   });
 
   const form = document.getElementById('nueva-req-form');
