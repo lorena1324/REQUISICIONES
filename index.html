@@ -457,6 +457,20 @@ h1,h2,h3,.display{
 .rh-detail-grid .detail-item.half{grid-column:span 2;}
 .rh-detail .v.small{white-space:pre-line;}
 
+/* Cancelación total / parcial */
+.cancel-panel{margin-top:14px; border:1.5px solid #F3C4BF; background:#FFF8F7; border-radius:10px; padding:16px 18px;}
+.cancel-title{font-size:13px; font-weight:700; color:var(--danger); margin-bottom:12px;}
+.cancel-opts{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+.cancel-opt{flex:1 1 240px; display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border:1.5px solid var(--line); border-radius:9px; background:#fff; cursor:pointer;}
+.cancel-opt.on{border-color:var(--danger); box-shadow:0 0 0 3px var(--danger-bg);}
+.cancel-opt input{margin-top:3px; accent-color:var(--danger);}
+.cancel-opt b{display:block; font-size:13px;}
+.cancel-opt small{display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+.cancel-fields{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px;}
+.cancel-fields .field{margin-bottom:12px;}
+.vac-cut{display:block; font-family:'Inter'; font-size:10.5px; font-weight:700; color:var(--danger); margin-top:2px; white-space:nowrap;}
+@media(max-width:900px){ .cancel-fields{grid-template-columns:1fr;} }
+
 /* Dashboard RH */
 .rh-dash-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:18px;}
 .rh-attn-row{display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--line); cursor:pointer;}
@@ -486,7 +500,7 @@ h1,h2,h3,.display{
      página queda en blanco (parece que "el login no deja entrar"). Esto detecta
      ese caso y lo muestra en pantalla en vez de dejarlo mudo. -->
 <script>
-window.APP_VERSION = '2026.11.27';
+window.APP_VERSION = '2026.11.28';
 window.addEventListener('error', function(ev){
   var app = document.getElementById('app');
   if(!app || app.innerHTML.trim() !== '') return;
@@ -790,6 +804,8 @@ let state = {
   loginError:'',
   filtros:{ operacion:'', genero:'', cargo:'', turno:'', estado:'', q:'' },
   expanded:{},   // filas abiertas en la tabla de RH (id → true)
+  cancelOpen:{}, // formularios de cancelación abiertos (id → true)
+  cancelTipo:{}, // 'parcial' | 'total' elegido en cada formulario
 };
 const FILTROS_VACIOS = { operacion:'', genero:'', cargo:'', turno:'', estado:'', q:'' };
 
@@ -851,6 +867,12 @@ function normalizeReq(r){
   if(!r.solicitanteCorreo && r.solicitenteCorreo) r.solicitanteCorreo = r.solicitenteCorreo;
   // Sheets devuelve "False"/"True" como texto: "False" es truthy en JS.
   r.clienteSolicito = r.clienteSolicito === true || String(r.clienteSolicito).toLowerCase() === 'true';
+  // Vacantes: total pedidas, canceladas (parcial o total) y netas que siguen activas.
+  r.vacTotal = parseInt(r.vacantes,10) || 0;
+  let parcial = 0;
+  String(r.comentarioGerencia || '').replace(/Cancelación parcial: (\d+) vacante/g, (_,n)=>{ parcial += parseInt(n,10)||0; return _; });
+  r.vacCanc = r.estado === STATUS.CANC ? r.vacTotal : Math.min(parcial, r.vacTotal);
+  r.vacNetas = r.vacTotal - r.vacCanc;
   return r;
 }
 /* Días que faltan para la fecha de ingreso requerida (negativo = vencida). */
@@ -1202,7 +1224,7 @@ function renderDashboard(){
       </div>`;
   } else {
     const solicitadas = sumVacantes(all);
-    const canceladas = sumVacantes(all.filter(r=>r.estado===STATUS.CANC));
+    const canceladas = sumCanc(all);
     const cubiertas = sumVacantes(all.filter(r=>r.estado===STATUS.DONE));
     const netas = solicitadas - canceladas;
     stats = `
@@ -1242,6 +1264,8 @@ function renderDashboard(){
     </div>
   `;
 }
+function sumCanc(list){ return list.reduce((a,r)=>a+(r.vacCanc||0),0); }
+function sumNetas(list){ return list.reduce((a,r)=>a+(r.vacNetas!==undefined ? r.vacNetas : (parseInt(r.vacantes,10)||0)),0); }
 function sumVacantes(list){
   return list.reduce((acc,r)=> acc + (parseInt(r.vacantes,10) || 0), 0);
 }
@@ -1439,7 +1463,7 @@ function renderRHListado(){
 
   const cnt = id => (RH_VISTAS[id].estados ? base.filter(r=>RH_VISTAS[id].estados.includes(r.estado)) : base).length;
   const solicitadas = sumVacantes(filtered);
-  const canceladas = sumVacantes(filtered.filter(r=>r.estado===STATUS.CANC));
+  const canceladas = sumCanc(filtered);
   const cubiertas = sumVacantes(filtered.filter(r=>r.estado===STATUS.DONE));
   const f = state.filtros;
   const turnosEnDatos = [...new Set(base.map(r=>r.turno).filter(Boolean))];
@@ -1507,7 +1531,7 @@ function renderRHListado(){
 
     <div class="rh-summary">
       <span><b>${filtered.length}</b> requisiciones</span>
-      <span><b>${solicitadas}</b> vacantes solicitadas</span>
+      ${vista.estados ? `<span><b>${sumNetas(filtered)}</b> vacantes activas</span>${canceladas ? `<span><b>${canceladas}</b> canceladas parcialmente</span>` : ''}` : `<span><b>${solicitadas}</b> vacantes solicitadas</span>`}
       ${!vista.estados ? `<span><b>${canceladas}</b> canceladas</span><span><b>${solicitadas-canceladas}</b> netas</span><span><b>${cubiertas}</b> cubiertas</span>` : ''}
       <span style="margin-left:auto;">Haz clic en una fila para ver el detalle</span>
     </div>
@@ -1540,15 +1564,16 @@ function renderRHRow(r){
       <div class="rh-cargo">${esc(r.cargo)}${r.clienteSolicito ? ' <span class="badge cliente" style="font-size:9.5px;padding:2px 7px;">Cliente</span>' : ''}</div>
       <div class="rh-op">${esc(r.operacionNombre)} · ${esc(r.ciudad)}</div>
     </td>
-    <td class="rh-vac">${esc(r.vacantes)}</td>
+    <td class="rh-vac">${r.vacCanc && r.estado!==STATUS.CANC ? `${r.vacNetas}<span class="vac-cut">de ${r.vacTotal} · −${r.vacCanc}</span>` : esc(r.vacantes)}</td>
     <td>${turnoPill(r.turno)}${r.horario ? `<div class="rh-horario">🕒 ${esc(r.horario)}</div>` : ''}</td>
     <td>${ingresoCell(r)}</td>
     <td>${badgeFor(r.estado)}</td>
-    <td class="rh-actions">${rhActionButtons(r)}</td>
+    <td class="rh-actions">${rhActionButtons(r)}${canCancelRequisicion(r) ? ' ' + cancelToggleBtn(r, true) : ''}</td>
   </tr>
   ${open ? `
   <tr class="rh-detail"><td colspan="7"><div class="rh-detail-inner">
-    ${pipelineFor(r)}
+    ${canCancelRequisicion(r) ? cancelForm(r) : ''}
+    <div style="${state.cancelOpen[r.id] ? 'margin-top:16px;' : ''}">${pipelineFor(r)}</div>
     <div class="rh-detail-grid">
       <div class="detail-item"><div class="l">Turno</div><div class="v small">${r.turno ? esc(r.turno) : '<span class="rh-muted">No registrado</span>'}</div></div>
       <div class="detail-item"><div class="l">Horario</div><div class="v small">${r.horario ? esc(r.horario) : '<span class="rh-muted">No registrado</span>'}</div></div>
@@ -1559,7 +1584,7 @@ function renderRHRow(r){
       <div class="detail-item half"><div class="l">Coordinador</div><div class="v small">${esc(r.solicitanteNombre)} · ${esc(r.solicitanteCargo)}${r.solicitanteCorreo ? `<br><a href="mailto:${esc(r.solicitanteCorreo)}">${esc(r.solicitanteCorreo)}</a>` : ''}</div></div>
       <div class="detail-item wide"><div class="l">Experiencia requerida</div><div class="v small">${esc(r.experiencia)}</div></div>
       ${r.aspectos ? `<div class="detail-item wide"><div class="l">Aspectos relevantes del cargo</div><div class="v small">${esc(r.aspectos)}</div></div>` : ''}
-      ${r.comentarioGerencia ? `<div class="detail-item wide"><div class="l">Comentario de gerencia</div><div class="v small">${esc(r.comentarioGerencia)}</div></div>` : ''}
+      ${comentariosHtml(r)}
       ${r.observacionCancelacion ? `<div class="detail-item wide"><div class="l">Observación de cancelación</div><div class="v small">${esc(r.observacionCancelacion)}</div></div>` : ''}
       ${r.clienteSolicito ? `
       <div class="detail-item wide">
@@ -1574,11 +1599,11 @@ function renderRHRow(r){
 
 function renderRHDashboard(all, counts){
   const activas = all.filter(r=>r.estado===STATUS.APPR || r.estado===STATUS.PROC);
-  const vacActivas = sumVacantes(activas);
+  const vacActivas = sumNetas(activas);
   const vencidas = activas.filter(r=>{ const d = diasParaIngreso(r); return d!==null && d < 0; });
   const proximas = activas.filter(r=>{ const d = diasParaIngreso(r); return d!==null && d >= 0 && d <= 3; });
   const solicitadas = sumVacantes(all);
-  const canceladas = sumVacantes(all.filter(r=>r.estado===STATUS.CANC));
+  const canceladas = sumCanc(all);
   const cubiertas = sumVacantes(all.filter(r=>r.estado===STATUS.DONE));
 
   const urgentes = [...activas].sort((a,b)=>{
@@ -1588,7 +1613,7 @@ function renderRHDashboard(all, counts){
 
   const agrupar = (fn)=>{
     const m = {};
-    activas.forEach(r=>{ const k = fn(r); m[k] = (m[k]||0) + (parseInt(r.vacantes,10)||0); });
+    activas.forEach(r=>{ const k = fn(r); m[k] = (m[k]||0) + r.vacNetas; });
     return Object.entries(m).sort((a,b)=>b[1]-a[1]);
   };
   const porTurno = agrupar(r=>r.turno || 'Sin turno registrado');
@@ -1621,7 +1646,7 @@ function renderRHDashboard(all, counts){
         ${urgentes.length===0 ? emptyState('No hay vacantes activas en este momento.') : urgentes.map(r=>`
           <div class="rh-attn-row" data-goto="${r.estado===STATUS.APPR?'iniciar':'proceso'}" data-open-id="${r.id}">
             <div class="rh-attn-main">
-              <div class="rh-cargo"><span class="rh-req">REQ-${esc(r.consecutivo)}</span> · ${esc(r.cargo)} <span style="color:var(--ink-soft);font-weight:600;">× ${esc(r.vacantes)}</span></div>
+              <div class="rh-cargo"><span class="rh-req">REQ-${esc(r.consecutivo)}</span> · ${esc(r.cargo)} <span style="color:var(--ink-soft);font-weight:600;">× ${r.vacNetas}${r.vacCanc ? ` <small style="color:var(--danger);">(de ${r.vacTotal})</small>` : ''}</span></div>
               <div class="rh-op">${esc(r.operacionNombre)} · ${esc(r.ciudad)}</div>
               <div style="margin-top:6px;">${turnoPill(r.turno)}${r.horario ? ` <span class="rh-horario">🕒 ${esc(r.horario)}</span>` : ''}</div>
             </div>
@@ -1676,7 +1701,7 @@ function renderListado(list, title, subtitle, gerenciaActions=false, rhActions=f
   const filtered = applyFiltros(list);
   const sorted = [...filtered].sort((a,b)=> new Date(b.fechaSolicitud)-new Date(a.fechaSolicitud));
   const solicitadas = sumVacantes(filtered);
-  const canceladas = sumVacantes(filtered.filter(r=>r.estado===STATUS.CANC));
+  const canceladas = sumCanc(filtered);
   const cubiertas = sumVacantes(filtered.filter(r=>r.estado===STATUS.DONE));
   return `
     <div class="page-head">
@@ -1707,7 +1732,9 @@ function badgeFor(estado){
     [STATUS.PEND]: 'pend', [STATUS.APPR]: 'appr', [STATUS.REJ]: 'rej',
     [STATUS.PROC]: 'proc', [STATUS.DONE]: 'done', [STATUS.CANC]: 'canc',
   };
-  return `<span class="badge ${map[estado]||'pend'}">${estado}</span>`;
+  // El estado en la hoja sigue siendo "Cancelada por Coordinador" (lo espera el Apps Script),
+  // pero ahora también cancelan RH y Gerencia, así que se muestra solo "Cancelada".
+  return `<span class="badge ${map[estado]||'pend'}">${estado===STATUS.CANC ? 'Cancelada' : estado}</span>`;
 }
 
 function pipelineFor(r){
@@ -1753,11 +1780,63 @@ function canArchiveRequisicion(r){
    que un texto de estado inesperado que venga del backend no bloquee el botón. */
 function canCancelRequisicion(r){
   if(!state.user) return false;
-  const own = sameUser(r.solicitanteUsuario, state.user.usuario);
-  const allowedRole = state.user.rol === 'coordinador' || state.user.rol === 'seguridad';
   const estadosCerrados = [STATUS.REJ, STATUS.DONE, STATUS.CANC, STATUS.ARCH];
   const cancelableState = r.estado && !estadosCerrados.includes(r.estado);
-  return own && allowedRole && cancelableState;
+  if(!cancelableState) return false;
+  // RH y Gerencia cancelan cualquier requisición abierta (p. ej. tras la reunión de seguimiento).
+  if(state.user.rol === 'rh' || state.user.rol === 'gerencia') return true;
+  const own = sameUser(r.solicitanteUsuario, state.user.usuario);
+  const allowedRole = state.user.rol === 'coordinador' || state.user.rol === 'seguridad';
+  return own && allowedRole;
+}
+
+/* ---------- CANCELACIÓN TOTAL O PARCIAL ----------
+   La cancelación parcial no cambia el estado: se deja constancia en
+   "comentarioGerencia" (columna que el Apps Script sí guarda) con el texto
+   "Cancelación parcial: N vacante(s)…", y normalizeReq la suma al cargar. */
+const MOTIVOS_CANCELACION = [
+  'Ya no se necesita el personal',
+  'El cliente redujo o detuvo la solicitud',
+  'Decisión en reunión de seguimiento',
+  'Otro',
+];
+function cancelToggleBtn(r, small){
+  if(small) return `<button class="btn btn-ghost cancel-toggle-btn" data-id="${r.id}" title="Cancelar toda la requisición o solo algunas vacantes" style="color:var(--danger);">✕ Cancelar</button>`;
+  return `<button class="btn btn-danger btn-sm cancel-toggle-btn" data-id="${r.id}">✕ Cancelar / reducir vacantes</button>`;
+}
+function cancelForm(r){
+  if(!state.cancelOpen[r.id]) return '';
+  const netas = r.vacNetas;
+  const tipo = state.cancelTipo[r.id] || (netas > 1 ? 'parcial' : 'total');
+  return `
+  <div class="cancel-panel" id="cancel-box-${r.id}">
+    <div class="cancel-title">Cancelar vacantes de REQ-${esc(r.consecutivo)} · hoy quedan <b>${netas}</b> de ${r.vacTotal}</div>
+    <div class="cancel-opts">
+      ${netas > 1 ? `<label class="cancel-opt ${tipo==='parcial'?'on':''}"><input type="radio" name="cancel-tipo-${r.id}" value="parcial" ${tipo==='parcial'?'checked':''} data-cancel-tipo="${r.id}">
+        <span><b>Cancelar solo algunas</b><small>Ej.: pidieron 6 y al final solo se necesitan 2</small></span></label>` : ''}
+      <label class="cancel-opt ${tipo==='total'?'on':''}"><input type="radio" name="cancel-tipo-${r.id}" value="total" ${tipo==='total'?'checked':''} data-cancel-tipo="${r.id}">
+        <span><b>Cancelar toda la requisición</b><small>Se cancelan las ${netas} vacante(s) que quedan</small></span></label>
+    </div>
+    <div class="cancel-fields">
+      ${tipo==='parcial' ? `
+      <div class="field"><label>¿Cuántas se cancelan?</label>
+        <input type="number" id="cancel-num-${r.id}" min="1" max="${netas-1}" value="1">
+        <div class="hint">Quedarán activas: <b id="cancel-quedan-${r.id}">${netas-1}</b></div></div>` : ''}
+      <div class="field"><label>Motivo</label>
+        <select id="cancel-motivo-${r.id}">${MOTIVOS_CANCELACION.map(m=>`<option>${m}</option>`).join('')}</select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Observación (obligatoria)</label>
+        <textarea id="cancel-reason-${r.id}" rows="2" placeholder="Ej.: En reunión con Gerencia se acordó que solo se requieren 2 auxiliares."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-danger btn-sm confirm-cancel-btn" data-id="${r.id}">Confirmar cancelación</button>
+      <button class="btn btn-ghost btn-sm cancel-close-btn" data-id="${r.id}">Cerrar</button>
+    </div>
+  </div>`;
+}
+function comentariosHtml(r){
+  if(!r.comentarioGerencia) return '';
+  const items = String(r.comentarioGerencia).split(' | ').filter(Boolean);
+  return `<div class="detail-item wide"><div class="l">Comentarios y novedades</div><div class="v small">${items.map(t=>`• ${esc(t)}`).join('<br>')}</div></div>`;
 }
 
 function renderReqCard(r, gerenciaActions, rhActions){
@@ -1767,7 +1846,7 @@ function renderReqCard(r, gerenciaActions, rhActions){
       <div>
         <div class="req-id">REQ-${r.consecutivo} · Solicitada ${fmtDate(r.fechaSolicitud)}</div>
         <div class="req-title">${r.cargo} — ${r.operacionNombre} ${r.clienteSolicito ? '<span class="badge cliente">Pedido por cliente</span>' : ''}</div>
-        <div class="req-sub">${r.ciudad} · ${r.vacantes} vacante(s) · Coordinador: ${r.solicitanteNombre} (${r.solicitanteCargo})</div>
+        <div class="req-sub">${r.ciudad} · ${r.vacCanc && r.estado!==STATUS.CANC ? `${r.vacNetas} de ${r.vacTotal} vacante(s) (${r.vacCanc} cancelada(s))` : `${r.vacantes} vacante(s)`} · Coordinador: ${r.solicitanteNombre} (${r.solicitanteCargo})</div>
         <div style="margin-top:6px;">
           ${r.genero ? `<span class="mini-badge">${r.genero}</span>` : ''}
           ${r.turno ? `<span class="mini-badge">${r.turno}</span>` : ''}
@@ -1790,7 +1869,7 @@ function renderReqCard(r, gerenciaActions, rhActions){
       <div class="detail-item wide"><div class="l">Experiencia requerida</div><div class="v small">${r.experiencia}</div></div>
       ${r.aspectos ? `<div class="detail-item wide"><div class="l">Aspectos relevantes del cargo</div><div class="v small">${r.aspectos}</div></div>` : ''}
       ${r.certificacionOMT ? `<div class="detail-item wide"><div class="l">Certificación OMT requerida</div><div class="v small">${r.certificacionOMT}</div></div>` : ''}
-      ${r.comentarioGerencia ? `<div class="detail-item wide"><div class="l">Comentario de gerencia</div><div class="v small">${r.comentarioGerencia}</div></div>` : ''}
+      ${comentariosHtml(r)}
       ${r.observacionCancelacion ? `<div class="detail-item wide"><div class="l">Observación de cancelación</div><div class="v small">${r.observacionCancelacion}</div></div>` : ''}
       ${r.clienteSolicito ? `
       <div class="detail-item wide">
@@ -1820,13 +1899,8 @@ function renderReqCard(r, gerenciaActions, rhActions){
       </div>
     ` : ''}
     ${canCancelRequisicion(r) ? `
-      <div class="req-actions">
-        <button class="btn btn-danger btn-sm cancel-toggle-btn" data-id="${r.id}">✕ Cancelar vacante</button>
-      </div>
-      <div class="reject-box" id="cancel-box-${r.id}">
-        <textarea placeholder="Observación de la cancelación (obligatorio)" rows="2" id="cancel-reason-${r.id}" style="width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-family:'Inter'; font-size:13.5px; margin-top:4px;"></textarea>
-        <button class="btn btn-danger btn-sm confirm-cancel-btn" data-id="${r.id}" style="margin-top:8px;">Confirmar cancelación</button>
-      </div>
+      <div class="req-actions">${cancelToggleBtn(r)}</div>
+      ${cancelForm(r)}
     ` : ''}
     ${canDeleteRequisicion(r) ? `
       <div class="req-actions" style="justify-content:flex-end;">
@@ -1913,9 +1987,9 @@ function renderSecurityHistory(){
    EXCEL EXPORT (CSV compatible con Excel, sin librerías externas)
    ============================================================ */
 function exportToExcel(list){
-  const headers = ['Consecutivo','Operación','Cargo','Ciudad','Vacantes','Género','Turno','Horario','Lugar','Estado','Motivo','Coordinador','Correo Coordinador','Fecha Solicitud','Fecha Aprobación','Fecha Inicio Búsqueda','Fecha Cierre','Observación Cancelación','Comentario Gerencia'];
+  const headers = ['Consecutivo','Operación','Cargo','Ciudad','Vacantes pedidas','Vacantes canceladas','Vacantes netas','Género','Turno','Horario','Lugar','Estado','Motivo','Coordinador','Correo Coordinador','Fecha Solicitud','Fecha Aprobación','Fecha Inicio Búsqueda','Fecha Cierre','Observación Cancelación','Comentarios y novedades'];
   const rows = list.map(r=>[
-    r.consecutivo, r.operacionNombre, r.cargo, r.ciudad, r.vacantes, r.genero||'', r.turno||'', r.horario||'', r.lugar||'',
+    r.consecutivo, r.operacionNombre, r.cargo, r.ciudad, r.vacantes, r.vacCanc||0, r.vacNetas, r.genero||'', r.turno||'', r.horario||'', r.lugar||'',
     r.estado, r.motivo, r.solicitanteNombre, r.solicitanteCorreo,
     fmtDate(r.fechaSolicitud), fmtDate(r.fechaAprobacion), fmtDate(r.fechaInicioBusqueda), fmtDate(r.fechaCierre),
     r.observacionCancelacion||'', r.comentarioGerencia||''
@@ -2153,19 +2227,71 @@ function attachMainEvents(){
   });
   document.querySelectorAll('.cancel-toggle-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
-      document.getElementById('cancel-box-'+btn.dataset.id).classList.toggle('show');
+      const id = btn.dataset.id;
+      state.cancelOpen[id] = !state.cancelOpen[id];
+      if(state.cancelOpen[id]) state.expanded[id] = true; // en la tabla de RH, abre la fila
+      render();
+      const box = document.getElementById('cancel-box-'+id);
+      if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+  document.querySelectorAll('.cancel-close-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ delete state.cancelOpen[btn.dataset.id]; render(); });
+  });
+  document.querySelectorAll('[data-cancel-tipo]').forEach(radio=>{
+    radio.addEventListener('change', ()=>{
+      const id = radio.dataset.cancelTipo;
+      // Conserva lo que ya se escribió al cambiar de opción.
+      const reasonEl = document.getElementById('cancel-reason-'+id);
+      const motivoEl = document.getElementById('cancel-motivo-'+id);
+      const reason = reasonEl ? reasonEl.value : '', motivo = motivoEl ? motivoEl.value : '';
+      state.cancelTipo[id] = radio.value;
+      render();
+      const r2 = document.getElementById('cancel-reason-'+id); if(r2) r2.value = reason;
+      const m2 = document.getElementById('cancel-motivo-'+id); if(m2 && motivo) m2.value = motivo;
+    });
+  });
+  document.querySelectorAll('[id^="cancel-num-"]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const id = inp.id.slice('cancel-num-'.length);
+      const req = state.requisiciones.find(r=>String(r.id)===String(id));
+      const out = document.getElementById('cancel-quedan-'+id);
+      if(req && out) out.textContent = Math.max(0, req.vacNetas - (parseInt(inp.value,10)||0));
     });
   });
   document.querySelectorAll('.confirm-cancel-btn').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const id = btn.dataset.id;
-      const reason = document.getElementById('cancel-reason-'+id).value.trim();
-      if(!reason){ showToast('Escribe la observación de la cancelación.', true); return; }
       const req = state.requisiciones.find(r=>String(r.id)===String(id));
       if(!req || !canCancelRequisicion(req)){ showToast('Esta requisición ya no se puede cancelar.', true); return; }
+      const reason = document.getElementById('cancel-reason-'+id).value.trim().replace(/\s*\|\s*/g,' / ');
+      if(!reason){ showToast('Escribe la observación de la cancelación.', true); return; }
+      const motivo = document.getElementById('cancel-motivo-'+id).value;
+      const numEl = document.getElementById('cancel-num-'+id);
+      let tipo = state.cancelTipo[id] || (req.vacNetas > 1 ? 'parcial' : 'total');
+      let n = tipo === 'parcial' ? parseInt(numEl && numEl.value, 10) : req.vacNetas;
+      if(tipo === 'parcial'){
+        if(!n || n < 1){ showToast('Indica cuántas vacantes se cancelan.', true); return; }
+        if(n > req.vacNetas){ showToast(`Solo quedan ${req.vacNetas} vacante(s) activas.`, true); return; }
+        if(n === req.vacNetas) tipo = 'total'; // cancelar todas las que quedan = cancelación total
+      }
+      const quien = state.user.rol === 'rh' ? 'RH' : state.user.rol === 'gerencia' ? 'Gerencia' : state.user.nombre.replace(/^Coordinador — /,'');
+      const fechaTxt = new Date().toLocaleDateString('es-CO');
+      const nota = tipo === 'parcial'
+        ? `Cancelación parcial: ${n} vacante(s) de ${req.vacTotal} (quedan ${req.vacNetas - n}) · ${motivo} · ${reason} · ${quien} ${fechaTxt}`
+        : `Cancelación total: ${req.vacNetas} vacante(s) · ${motivo} · ${reason} · ${quien} ${fechaTxt}`;
+      const comentario = req.comentarioGerencia ? req.comentarioGerencia + ' | ' + nota : nota;
+      const ok = tipo === 'parcial'
+        ? `REQ-${req.consecutivo}: se cancelaron ${n} vacante(s), quedan ${req.vacNetas - n}.`
+        : `REQ-${req.consecutivo} cancelada.`;
       btn.disabled = true;
-      btn.textContent = 'Cancelando…';
-      await updateEstado(id, STATUS.CANC, 'Vacante cancelada por el coordinador: '+reason, undefined, {fechaCierre: todayISO(), observacionCancelacion: reason}, btn, 'Confirmar cancelación');
+      btn.textContent = 'Guardando…';
+      delete state.cancelOpen[id]; delete state.cancelTipo[id];
+      if(tipo === 'parcial'){
+        await updateEstado(id, req.estado, `Cancelación parcial (${quien}): ${n} vacante(s) — ${motivo}`, comentario, undefined, btn, 'Confirmar cancelación', ok);
+      } else {
+        await updateEstado(id, STATUS.CANC, `Vacante cancelada (${quien}) — ${motivo}: ${reason}`, comentario, {fechaCierre: todayISO(), observacionCancelacion: reason}, btn, 'Confirmar cancelación', ok);
+      }
     });
   });
   document.querySelectorAll('.start-search-btn').forEach(btn=>{
@@ -2239,7 +2365,7 @@ function attachMainEvents(){
   });
 }
 
-async function updateEstado(id, nuevoEstado, accionTxt, comentario, extra, btn, btnOriginalText){
+async function updateEstado(id, nuevoEstado, accionTxt, comentario, extra, btn, btnOriginalText, okMsg){
   const payload = Object.assign({
     id, estado: nuevoEstado,
     comentarioGerencia: comentario !== undefined ? comentario : undefined,
@@ -2248,7 +2374,7 @@ async function updateEstado(id, nuevoEstado, accionTxt, comentario, extra, btn, 
   try{
     const res = await apiUpdateEstado(payload);
     if(res && res.ok){
-      showToast('Actualizado: ' + nuevoEstado);
+      showToast(okMsg || ('Actualizado: ' + nuevoEstado));
       await loadRequisiciones();
       render();
     } else {
